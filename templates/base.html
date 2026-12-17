@@ -1,0 +1,72 @@
+{% macro icon(name, size=20) -%}
+<svg class="icon" width="{{ size }}" height="{{ size }}" aria-hidden="true"><use href="/static/images/icons.svg#{{ name }}"></use></svg>
+{%- endmacro %}
+{% macro plural(n, a, b, c) -%}
+{{ n }} {{ c if 11 <= n % 100 <= 14 else a if n % 10 == 1 else b if 2 <= n % 10 <= 4 else c }}
+{%- endmacro %}
+{% macro tiles() %}
+<section class="tiles" aria-label="За всё время">
+{% for symbol, color, caption, key in [
+    ('swords','mint','Тренировок','count'),
+    ('target','blue','Точность','accuracy'),
+    ('trophy','gold','Идеальных линий','perfect'),
+    ('flame','coral','Серия дней','streak')] %}
+<a href="/statistics" class="panel tile"><i class="badge {{ color }}">{{ icon(symbol,24) }}</i><div><strong data-stat="{{ key }}">0</strong><span>{{ caption }}</span></div></a>
+{% endfor %}
+</section>
+{% endmacro %}
+{% macro board() %}
+<div class="board-column">
+  <div id="board" aria-label="Шахматная доска"></div>
+  <div class="board-tools">
+    <button class="square" id="flip" title="Перевернуть доску" aria-label="Перевернуть доску">{{ icon('repeat-2') }}</button>
+    <span id="turn"></span>
+    <button class="square" id="expand" title="Увеличить доску" aria-label="Увеличить доску">{{ icon('expand') }}</button>
+  </div>
+</div>
+<dialog id="promotion"><h2>Превращение пешки</h2>
+<form method="dialog" class="row">{% for value, name in [('q','Ферзь'),('r','Ладья'),('b','Слон'),('n','Конь')] %}
+<button class="secondary" value="{{ value }}">{{ name }}</button>{% endfor %}</form></dialog>
+{% endmacro %}
+{% macro empty() %}
+<section class="panel empty"><h2>Добавьте первый дебют</h2><a class="primary" href="/editor">{{ icon('plus') }} Создать вариант</a> <a href="/openings#import" class="secondary">{{ icon('upload') }} Импорт PGN</a></section>
+{% endmacro %}
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Главная{% endblock %} · ChessTrainer</title>
+<link rel="icon" href="/static/images/knight.svg">
+<link rel="stylesheet" href="/static/libs/chessground.base.css">
+<link rel="stylesheet" href="/static/libs/chessground.cburnett.css">
+<link rel="stylesheet" href="/static/css/style.css">
+<script type="module" src="/static/js/common.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="/"><img src="/static/images/knight.svg" alt="">Chess<span>Trainer</span></a>
+<nav>{% for url, label, symbol in [('/', 'Главная','house'),('/openings','Дебюты','library-big'),('/editor','Конструктор','square-pen'),('/statistics','Статистика','chart-no-axes-column')] %}
+<a href="{{ url }}" {% if request.path == url or (url != '/' and request.path.startswith(url)) %}aria-current="page"{% endif %}>{{ icon(symbol,18) }}{{ label }}</a>{% endfor %}</nav>
+<div class="utilities">
+<button id="sound" class="square" aria-label="Звук ходов" title="Звук ходов">{{ icon('volume-2') }}{{ icon('volume-x') }}</button>
+<button class="square" data-open="help" aria-label="Помощь" title="Помощь">{{ icon('circle-help') }}</button>
+</div>
+</div></header>
+<main class="wrap">{% block content %}{% endblock %}</main>
+<dialog id="help">
+<button class="close square" data-close aria-label="Закрыть">{{ icon('x') }}</button>
+<h2>Как тренироваться</h2>
+<p>В разделе «Дебюты» выберите вариант и цвет. Можно нажать сначала на фигуру, затем на поле или перетащить фигуру.</p>
+<p>Соперник отвечает по записи. Если ход не совпал, вернитесь к позиции и попробуйте снова. Один раз нажмите «Подсказка», чтобы увидеть фигуру, дважды — чтобы увидеть весь ход.</p>
+<p>Чтобы изучить ходы заранее, раскройте вариант в библиотеке. В конструкторе можно разыграть линию за обе стороны и сохранить её.</p>
+<a class="primary" href="/openings">К дебютам {{ icon('arrow-right',17) }}</a>
+</dialog>
+<div id="toast" role="alert" hidden></div>
+{% if results is defined %}
+<script id="library" type="application/json">{{ openings|tojson }}</script>
+<script id="history" type="application/json" data-today="{{ today }}">{{ results|tojson }}</script>
+<script type="module" src="/static/js/statistics.js"></script>
+{% endif %}
+{% block scripts %}{% endblock %}
+</body></html>

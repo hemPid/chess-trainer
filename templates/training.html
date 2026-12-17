@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Тренировка{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Тренировка</h1><a class="link" href="/openings#opening-{{ line.opening_id }}">{{ icon('arrow-left',18) }} К дебютам</a></div>
+<div class="workspace">
+{{ board() }}
+<section class="panel controls" data-id="{{ line.id }}" data-moves="{{ line.moves }}">
+<div><h2>{{ line.opening }}</h2><p>{{ line.name }}</p></div>
+<div id="colors" class="row"><button data-color="white"><i class="side white"></i> За белых</button><button data-color="black"><i class="side black"></i> За чёрных</button></div>
+<div class="row"><b id="counter"></b><span class="timer">{{ icon('timer',17) }} <span id="clock">00:00</span></span></div>
+<div class="progress"><i></i></div>
+<div class="moves" id="moves"></div>
+<div class="row metrics"><span>Ошибки <b id="mistakes">0</b></span><span>Подсказки <b id="hints">0</b></span></div>
+<div class="feedback" id="feedback" role="status"></div>
+<div class="row actions">
+<button class="secondary" id="hint">{{ icon('lightbulb') }} <span>Подсказка</span></button>
+<button class="primary" id="retry" hidden>{{ icon('rotate-ccw') }} Попробовать снова</button>
+<button class="square secondary" id="restart" title="Начать заново" aria-label="Начать заново">{{ icon('refresh-cw') }}</button>
+</div>
+</section>
+</div>
+<dialog id="result"><button class="square close" data-close aria-label="Закрыть">{{ icon('x') }}</button><i class="badge gold">{{ icon('trophy',26) }}</i><h2>Тренировка завершена</h2>
+<p>{{ line.opening }} · {{ line.name }}</p><div id="summary"></div>
+<div class="row"><button id="again" class="primary">{{ icon('rotate-ccw',18) }} Повторить</button><a class="secondary" href="/statistics">Статистика</a></div></dialog>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/training.js"></script>{% endblock %}

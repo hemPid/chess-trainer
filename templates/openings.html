@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Дебюты{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Мои дебюты</h1><div class="row"><button data-open="import" class="secondary">{{ icon('upload',18) }} Импорт PGN</button><a class="primary" href="/editor">{{ icon('plus') }} Создать</a></div></div>
+{% if openings %}
+<label class="search">{{ icon('search') }}<input type="search" id="filter" placeholder="Найти дебют или вариант" aria-label="Поиск"></label>
+<p id="none" hidden>Ничего не найдено</p>
+{% else %}{{ empty() }}{% endif %}
+{% for op in openings %}
+<details class="panel opening" id="opening-{{ op.id }}">
+<summary><div class="mini" data-position="{{ op.lines[0].moves }}"></div><div><h3>{{ op.name }}</h3><small>{{ plural(op.lines|length,'вариант','варианта','вариантов') }} · Освоено <output data-mastered="{{ op.id }}"></output></small></div>{{ icon('chevron-down') }}</summary>
+{% for line in op.lines %}
+<div class="variant">
+<div class="row"><h4>{{ line.name }}</h4><small data-status="{{ line.id }}"></small>
+<a href="/editor/{{ line.id }}" class="square" aria-label="Редактировать" title="Редактировать">{{ icon('pencil',17) }}</a>
+<button class="square" data-delete="{{ line.id }}" title="Удалить" aria-label="Удалить">{{ icon('trash-2',17) }}</button></div>
+<p class="notation" data-moves="{{ line.moves }}"></p>
+<div class="row"><a class="secondary" href="/training/{{ line.id }}?color=white"><i class="side white"></i> За белых</a><a class="secondary" href="/training/{{ line.id }}?color=black"><i class="side black"></i> За чёрных</a></div>
+</div>
+{% endfor %}
+<a class="add-line link" href="/editor?opening={{ op.name|urlencode }}">{{ icon('plus') }} Добавить вариант</a>
+</details>
+{% endfor %}
+<dialog id="import"><button data-close class="square close" aria-label="Закрыть">{{ icon('x') }}</button>
+<h2>Импорт PGN</h2>
+<p>Каждая партия станет отдельным вариантом. Импортируется основная линия без боковых веток, из начальной позиции.</p>
+<form id="import-form">
+<label>Файл PGN в UTF-8<input type="file" accept=".pgn,.txt" id="file"></label>
+<label>Текст PGN<textarea name="pgn" rows="4" required placeholder="1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 *"></textarea></label>
+<div id="game-choice" hidden>
+<label>Какие партии импортировать<select id="game-number"></select></label>
+<small>К повторяющимся названиям внутри файла добавится номер.</small>
+</div>
+<label>Дебют<input name="opening" maxlength="80" placeholder="Из заголовка Opening или «Импорт»"></label>
+<label>Вариант<input name="name" maxlength="80" placeholder="Из заголовка Variation или Event"></label>
+<p role="alert" class="error"></p><button class="primary">{{ icon('upload') }} Импортировать</button>
+</form></dialog>
+<dialog id="delete"><h2>Удалить вариант?</h2><p>Вместе с вариантом удалится история его тренировок. Это действие нельзя отменить.</p>
+<div class="row"><button class="secondary" data-close>Отмена</button><button id="confirm-delete" class="danger">Удалить</button></div></dialog>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/library.js"></script>{% endblock %}

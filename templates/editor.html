@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Конструктор{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Конструктор</h1><a href="/openings#import" class="secondary">{{ icon('upload',17) }} Импорт PGN</a></div>
+<div class="workspace">
+{{ board() }}
+<form id="editor" class="panel controls">
+<h2>{{ 'Изменить вариант' if line else 'Новый вариант' }}</h2>
+<label>Дебют<input name="opening" list="names" placeholder="Например, Итальянская партия" value="{{ line.opening if line else request.args.get('opening','') }}" maxlength="80" required></label>
+<datalist id="names">{% for op in openings %}<option value="{{ op.name }}">{% endfor %}</datalist>
+<label>Вариант<input name="name" placeholder="Название варианта" value="{{ line.name if line else '' }}" maxlength="80" required></label>
+<div class="row"><b>Ходы</b><button type="button" class="link" id="undo">{{ icon('rotate-ccw',16) }} Отменить ход</button></div>
+<div class="moves" id="moves"></div>
+<div class="nav-moves row">{% for id, symbol, label in [('first','chevrons-left','К началу'),('prev','chevron-left','Назад'),('next','chevron-right','Вперёд'),('last','chevrons-right','К концу')] %}
+<button type="button" class="square" id="{{ id }}" aria-label="{{ label }}" title="{{ label }}">{{ icon(symbol) }}</button>{% endfor %}</div>
+<small>Играйте за обе стороны. Новый ход из прошлой позиции заменит продолжение.</small>
+<p role="alert" class="error"></p>
+<button class="primary" id="save">{{ icon('check') }} Сохранить вариант</button>
+</form>
+</div>
+<script id="line" type="application/json">{{ line|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/editor.js"></script>{% endblock %}

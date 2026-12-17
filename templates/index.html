@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if openings %}
+<section class="hero">
+  <div class="eyebrow">{{ icon('zap',17) }}<span id="quick">Быстрая тренировка</span></div>
+  <h1 id="featured">{{ openings[0].name }}</h1>
+  <div class="subtitle"><span id="line-name">{{ openings[0].lines[0].name }}</span><span class="dot"></span><span id="move-count"></span></div>
+  <div class="row"><a id="launch" class="primary" href="/training/{{ openings[0].lines[0].id }}?color=white">{{ icon('play',18) }}<span>Начать тренировку</span></a>
+  <button class="shuffle" id="shuffle" aria-label="Другой вариант" title="Другой вариант">{{ icon('shuffle') }}</button></div>
+</section>
+{% else %}{{ empty() }}{% endif %}
+{{ tiles() }}
+{% if openings %}
+<div class="section-head"><h2>Мои дебюты</h2><a class="link" href="/openings">Все дебюты {{ icon('arrow-right',17) }}</a></div>
+<section class="cards">
+{% for op in openings[:3] %}
+<a class="panel card" href="/openings#opening-{{ op.id }}">
+<div class="mini" data-position="{{ op.lines[0].moves }}"></div>
+<div class="card-info"><h3>{{ op.name }}</h3><span>{{ plural(op.lines|length,'вариант','варианта','вариантов') }}</span>
+<div class="progress"><i data-progress="{{ op.id }}"></i></div>
+<small>Освоено <output data-mastered="{{ op.id }}"></output> из {{ op.lines|length }}</small></div>
+</a>
+{% endfor %}
+</section>
+{% endif %}
+<div class="section-head"><h2>Последние тренировки</h2><a class="link" href="/statistics">Статистика {{ icon('arrow-right',17) }}</a></div>
+<section class="panel recent">
+<template id="recent-row">
+<a class="row"><span class="side"></span><div><b></b><small></small></div>
+<span class="stamp"></span><b></b>{{ icon('chevron-right',17) }}</a>
+</template>
+{% if not results %}<div class="no-data">{{ icon('history',22) }} Здесь появятся результаты завершённых тренировок</div>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/home.js"></script>{% endblock %}

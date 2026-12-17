@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Статистика{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Статистика</h1><a class="link" href="/openings">К дебютам {{ icon('arrow-right',18) }}</a></div>
+{{ tiles() }}
+<div class="row totals">
+<span>{{ icon('timer',18) }} Время <b data-stat="duration"></b></span>
+<span>{{ icon('lightbulb',18) }} Подсказки <b data-stat="hints"></b></span>
+<span>{{ icon('circle-x',18) }} Ошибки <b data-stat="mistakes"></b></span>
+</div>
+<div class="charts">
+{% for key, title in [('count','Тренировки'),('accuracy','Точность ходов')] %}
+<section class="panel chart"><h3>{{ title }}</h3><small>Последние 30 дней</small>
+<div class="bars" data-key="{{ key }}"></div>
+<div class="axis"><span></span><span></span><span>Сегодня</span></div>
+</section>
+{% endfor %}
+</div>
+<div class="section-head"><h2>Прогресс по дебютам</h2></div>
+<div class="panel table"><table>
+<thead><tr><th>Дебют</th><th>Тренировки</th><th>Идеальные</th><th>Точность</th><th>Освоено</th></tr></thead>
+<tbody>{% for op in openings %}
+<tr><td><a href="/openings#opening-{{ op.id }}">{{ op.name }}</a></td>
+{% for key in ['count','perfect','accuracy'] %}<td data-opening="{{ op.id }}" data-key="{{ key }}"></td>{% endfor %}
+<td><output data-mastered="{{ op.id }}"></output> / {{ op.lines|length }}</td></tr>
+{% endfor %}</tbody></table></div>
+<p>Идеальная линия пройдена без ошибок и подсказок. Три таких прохождения подряд дают статус «Освоен», пять — «Закреплён».</p>
+<div class="section-head"><h2>Сложные варианты</h2></div>
+<section class="panel recent">
+<template id="difficult-row">
+<a class="row"><div><b></b><small></small></div><b></b>{{ icon('play',17) }}</a>
+</template>
+{% if not results %}<div class="no-data">Завершите тренировку, чтобы увидеть точность по вариантам</div>{% endif %}
+</section>
+{% endblock %}
